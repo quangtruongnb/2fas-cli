@@ -15,6 +15,7 @@ fn main() {
         Some(Commands::List) => cli::list::execute(),
         Some(Commands::Rm(args)) => cli::rm::execute(args),
         Some(Commands::Lock) => cli::lock::execute(),
+        Some(Commands::Passwd) => cli::passwd::execute(),
         None => {
             // No subcommand — launch the TUI
             tui::run()

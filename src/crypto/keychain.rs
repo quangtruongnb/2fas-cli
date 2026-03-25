@@ -32,20 +32,23 @@ pub fn clear_master_key() -> Result<()> {
 }
 
 /// Get the master password: try keychain first, then prompt the user.
-/// On success, cache the password in the keychain.
-pub fn get_or_prompt_password() -> Result<String> {
-    // Try keychain first
+///
+/// Returns `(password, from_prompt)` where `from_prompt` is `true` if the
+/// password came from user input (and should be cached after a successful vault
+/// open) or `false` if it was already retrieved from the keychain (no write
+/// needed).
+pub fn get_or_prompt_password() -> Result<(String, bool)> {
+    // Try keychain first — no write needed
     if let Some(password) = retrieve_master_key()? {
-        return Ok(password);
+        return Ok((password, false));
     }
 
-    // Fall back to interactive prompt
+    // Fall back to interactive prompt — caller should cache on success
     let password = rpassword::prompt_password("🔐 Master password: ")?;
-
-    Ok(password)
+    Ok((password, true))
 }
 
-/// Prompt for password, and cache it in keychain on successful vault access.
+/// Cache the master password in the keychain after a successful vault access.
 pub fn cache_password_after_success(password: &str) -> Result<()> {
     store_master_key(password)?;
     Ok(())

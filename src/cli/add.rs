@@ -91,24 +91,23 @@ pub fn execute(args: AddArgs) -> Result<()> {
     let vault_path = Vault::default_path()?;
     let is_new_vault = !vault_path.exists();
 
-    let password = if is_new_vault {
+    let (password, from_prompt) = if is_new_vault {
         println!(
             "{}",
             "🆕 Creating new vault. Set a master password.".yellow()
         );
         let password = keychain::prompt_new_password()?;
+        // Cache immediately — user just set this password
         keychain::cache_password_after_success(&password)?;
-        password
+        (password, false) // from_prompt=false: already cached above
     } else {
-        let password = keychain::get_or_prompt_password()?;
-        // Verify it works by loading
-        password
+        keychain::get_or_prompt_password()?
     };
 
     let mut vault = Vault::load(&vault_path, &password)?;
 
-    // Cache password on successful load
-    if !is_new_vault {
+    // Cache on successful load only if the password came from a prompt
+    if from_prompt {
         keychain::cache_password_after_success(&password)?;
     }
 

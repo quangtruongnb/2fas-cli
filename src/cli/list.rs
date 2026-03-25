@@ -12,11 +12,13 @@ pub fn execute() -> Result<()> {
         return Ok(());
     }
 
-    let password = keychain::get_or_prompt_password()?;
+    let (password, from_prompt) = keychain::get_or_prompt_password()?;
     let vault = Vault::load(&vault_path, &password)?;
 
-    // Cache on success
-    keychain::cache_password_after_success(&password)?;
+    // Only cache if the password came from a user prompt (not already from keychain)
+    if from_prompt {
+        keychain::cache_password_after_success(&password)?;
+    }
 
     if vault.entries.is_empty() {
         println!("{}", "Vault is empty. Add entries with: 2fas add".dimmed());

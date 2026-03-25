@@ -2,6 +2,7 @@ pub mod add;
 pub mod code;
 pub mod list;
 pub mod lock;
+pub mod passwd;
 pub mod rm;
 
 use clap::{Parser, Subcommand};
@@ -30,4 +31,7 @@ pub enum Commands {
 
     /// Clear cached master password from keychain
     Lock,
+
+    /// Change the vault master password
+    Passwd,
 }

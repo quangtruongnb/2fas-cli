@@ -23,9 +23,11 @@ pub fn run() -> Result<()> {
         return Ok(());
     }
 
-    let password = keychain::get_or_prompt_password()?;
+    let (password, from_prompt) = keychain::get_or_prompt_password()?;
     let vault = Vault::load(&vault_path, &password)?;
-    keychain::cache_password_after_success(&password)?;
+    if from_prompt {
+        keychain::cache_password_after_success(&password)?;
+    }
 
     // Setup terminal
     enable_raw_mode()?;

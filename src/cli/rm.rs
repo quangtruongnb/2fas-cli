@@ -18,11 +18,13 @@ pub struct RmArgs {
 
 pub fn execute(args: RmArgs) -> Result<()> {
     let vault_path = Vault::default_path()?;
-    let password = keychain::get_or_prompt_password()?;
+    let (password, from_prompt) = keychain::get_or_prompt_password()?;
     let mut vault = Vault::load(&vault_path, &password)?;
 
-    // Cache on success
-    keychain::cache_password_after_success(&password)?;
+    // Only cache if the password came from a user prompt (not already from keychain)
+    if from_prompt {
+        keychain::cache_password_after_success(&password)?;
+    }
 
     // Check entry exists
     vault
